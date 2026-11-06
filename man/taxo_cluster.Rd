@@ -14,7 +14,7 @@ taxo_cluster(taxa, method = "average", ...)
 \code{"average"} (UPGMA), which works well with taxonomic distances.}
 
 \item{...}{Additional arguments passed to \code{\link[=distance_matrix]{distance_matrix()}} (e.g.
-\code{verbose}, \code{progress}).}
+\code{verbose}, \code{progress}, or \code{metric}).}
 }
 \value{
 An object of class \code{"taxodist_cluster"} — a list with:
@@ -29,13 +29,13 @@ object is preserved.
 Computes pairwise taxonomic distances and performs hierarchical clustering.
 }
 \examples{
-\donttest{
+\dontshow{if (taxonomicon_available()) withAutoprint(\{ # examplesIf}
 taxa <- c("Tyrannosaurus", "Velociraptor", "Triceratops", "Brachiosaurus")
 cl <- taxo_cluster(taxa)
 if (!is.null(cl$hclust)) {
   plot(cl)
 }
-}
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=taxo_tree]{taxo_tree()}} for a tree whose internal nodes are the named clades

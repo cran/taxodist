@@ -406,6 +406,153 @@ distributed with the package.</p>
 <span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="fu">all</span>(<span class="fu">combn</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(m)), <span class="dv">3</span>, <span class="at">FUN =</span> ultrametric_ok))</span>
 <span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 </div>
+<div id="alternative-metrics" class="section level2">
+<h2>Alternative metrics</h2>
+<p>The reciprocal distance weights shallow divergences heavily: two taxa
+whose MRCA is at depth 2 are at distance 0.5, while MRCAs at depths 40
+and 41 give 0.025 and 0.024. It is also sensitive to the uneven
+resolution of the classification: in The Taxonomicon, vertebrate
+lineages are typically several times deeper than bacterial ones, so
+equal values do not correspond to equivalent taxonomic levels in
+different groups.</p>
+<p>The <code>metric</code> argument offers three alternatives. With
+<span class="math inline">\(d_A\)</span> and <span class="math inline">\(d_B\)</span> the depths of the two lineages:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Definition</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;reciprocal&quot;</code></td>
+<td><span class="math inline">\(1/h\)</span></td>
+<td>ultrametric</td>
+</tr>
+<tr class="even">
+<td><code>&quot;path&quot;</code></td>
+<td><span class="math inline">\(d_A + d_B - 2h\)</span></td>
+<td>tree metric (number of edges)</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;wu_palmer&quot;</code></td>
+<td><span class="math inline">\(1 - 2h/(d_A + d_B)\)</span></td>
+<td>in <span class="math inline">\([0, 1)\)</span>; normalized by
+depth</td>
+</tr>
+<tr class="even">
+<td><code>&quot;ranked&quot;</code></td>
+<td>half the path through standard ranks only</td>
+<td>Clarke and Warwick step weights</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>&quot;ranked&quot;</code> metric reduces each lineage to its root,
+the nodes of the Linnaean ranks kingdom, phylum, class, order, family,
+genus, and species, and the queried taxon. Unranked clades, which make
+up most of the nodes of richly resolved groups, are ignored. For two
+species, the distance is the number of rank levels up to their shared
+rank: 1 in the same genus, 2 in the same family, and so on. Rank levels
+can be changed with the <code>taxodist.rank_levels</code> option. Note
+that The Taxonomicon follows current phylogenetic classifications, so
+that, for example, birds are the subclass Aves of the class
+Reptilia.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>lineages <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="at">Panthera =</span> <span class="fu">c</span>(<span class="st">&quot;Biota&quot;</span>, <span class="st">&quot;Animalia&quot;</span>, <span class="st">&quot;Chordata&quot;</span>, <span class="st">&quot;Mammalia&quot;</span>, <span class="st">&quot;Carnivora&quot;</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>               <span class="st">&quot;Felidae&quot;</span>, <span class="st">&quot;Panthera&quot;</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">Felis    =</span> <span class="fu">c</span>(<span class="st">&quot;Biota&quot;</span>, <span class="st">&quot;Animalia&quot;</span>, <span class="st">&quot;Chordata&quot;</span>, <span class="st">&quot;Mammalia&quot;</span>, <span class="st">&quot;Carnivora&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>               <span class="st">&quot;Felidae&quot;</span>, <span class="st">&quot;Felis&quot;</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">Canis    =</span> <span class="fu">c</span>(<span class="st">&quot;Biota&quot;</span>, <span class="st">&quot;Animalia&quot;</span>, <span class="st">&quot;Chordata&quot;</span>, <span class="st">&quot;Mammalia&quot;</span>, <span class="st">&quot;Carnivora&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>               <span class="st">&quot;Canidae&quot;</span>, <span class="st">&quot;Canis&quot;</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">Homo     =</span> <span class="fu">c</span>(<span class="st">&quot;Biota&quot;</span>, <span class="st">&quot;Animalia&quot;</span>, <span class="st">&quot;Chordata&quot;</span>, <span class="st">&quot;Mammalia&quot;</span>, <span class="st">&quot;Primates&quot;</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>               <span class="st">&quot;Hominidae&quot;</span>, <span class="st">&quot;Homo&quot;</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">Musca    =</span> <span class="fu">c</span>(<span class="st">&quot;Biota&quot;</span>, <span class="st">&quot;Animalia&quot;</span>, <span class="st">&quot;Arthropoda&quot;</span>, <span class="st">&quot;Insecta&quot;</span>, <span class="st">&quot;Diptera&quot;</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>               <span class="st">&quot;Muscidae&quot;</span>, <span class="st">&quot;Musca&quot;</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>)</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>standard <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="st">&quot;Kingdom&quot;</span>, <span class="st">&quot;Phylum&quot;</span>, <span class="st">&quot;Class&quot;</span>, <span class="st">&quot;Order&quot;</span>, <span class="st">&quot;Family&quot;</span>, <span class="st">&quot;Genus&quot;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>example <span class="ot">&lt;-</span> <span class="fu">taxo_from_lineages</span>(</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>  lineages,</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>  <span class="at">ranks =</span> <span class="fu">rep</span>(<span class="fu">list</span>(standard), <span class="fu">length</span>(lineages)) <span class="sc">|&gt;</span> <span class="fu">setNames</span>(<span class="fu">names</span>(lineages))</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>)</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="cf">for</span> (metric <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;reciprocal&quot;</span>, <span class="st">&quot;path&quot;</span>, <span class="st">&quot;wu_palmer&quot;</span>, <span class="st">&quot;ranked&quot;</span>)) {</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>, metric, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">round</span>(<span class="fu">distance_matrix</span>(example, <span class="at">metric =</span> metric, <span class="at">progress =</span> <span class="cn">FALSE</span>), <span class="dv">3</span>))</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>}</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt;  reciprocal </span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt;       Panthera Felis Canis  Homo</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt; Felis    0.167                  </span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co">#&gt; Canis    0.200 0.200            </span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co">#&gt; Homo     0.250 0.250 0.250      </span></span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="co">#&gt; Musca    0.500 0.500 0.500 0.500</span></span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a><span class="co">#&gt;  path </span></span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="co">#&gt;       Panthera Felis Canis Homo</span></span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a><span class="co">#&gt; Felis        2                 </span></span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a><span class="co">#&gt; Canis        4     4           </span></span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a><span class="co">#&gt; Homo         6     6     6     </span></span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a><span class="co">#&gt; Musca       10    10    10   10</span></span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a><span class="co">#&gt;  wu_palmer </span></span>
+<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a><span class="co">#&gt;       Panthera Felis Canis  Homo</span></span>
+<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a><span class="co">#&gt; Felis    0.143                  </span></span>
+<span id="cb2-41"><a href="#cb2-41" tabindex="-1"></a><span class="co">#&gt; Canis    0.286 0.286            </span></span>
+<span id="cb2-42"><a href="#cb2-42" tabindex="-1"></a><span class="co">#&gt; Homo     0.429 0.429 0.429      </span></span>
+<span id="cb2-43"><a href="#cb2-43" tabindex="-1"></a><span class="co">#&gt; Musca    0.714 0.714 0.714 0.714</span></span>
+<span id="cb2-44"><a href="#cb2-44" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-45"><a href="#cb2-45" tabindex="-1"></a><span class="co">#&gt;  ranked </span></span>
+<span id="cb2-46"><a href="#cb2-46" tabindex="-1"></a><span class="co">#&gt;       Panthera Felis Canis Homo</span></span>
+<span id="cb2-47"><a href="#cb2-47" tabindex="-1"></a><span class="co">#&gt; Felis        1                 </span></span>
+<span id="cb2-48"><a href="#cb2-48" tabindex="-1"></a><span class="co">#&gt; Canis        2     2           </span></span>
+<span id="cb2-49"><a href="#cb2-49" tabindex="-1"></a><span class="co">#&gt; Homo         3     3     3     </span></span>
+<span id="cb2-50"><a href="#cb2-50" tabindex="-1"></a><span class="co">#&gt; Musca        5     5     5    5</span></span></code></pre></div>
+<p>Rankings of pairs are the same under all four metrics within a
+single, evenly resolved lineage set such as this one; they differ when
+lineages of very different depths are compared.</p>
+</div>
+<div id="taxonomic-distinctness" class="section level2">
+<h2>Taxonomic distinctness</h2>
+<p><code>taxo_distinctness()</code> computes the indices of Warwick and
+Clarke: taxonomic diversity <span class="math inline">\(\Delta\)</span>,
+taxonomic distinctness <span class="math inline">\(\Delta^*\)</span>,
+average taxonomic distinctness <span class="math inline">\(\Delta^+\)</span>, and its variation <span class="math inline">\(\Lambda^+\)</span>. With the <code>&quot;ranked&quot;</code>
+metric they reproduce the classical definitions based on Linnaean ranks,
+and they agree with <code>vegan::taxondive()</code>; with the other
+metrics they use the full resolution of the classification.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">distance_matrix</span>(example, <span class="at">metric =</span> <span class="st">&quot;ranked&quot;</span>, <span class="at">progress =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>communities <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">site_1 =</span> <span class="fu">c</span>(<span class="at">Panthera =</span> <span class="dv">4</span>, <span class="at">Felis =</span> <span class="dv">2</span>, <span class="at">Canis =</span> <span class="dv">1</span>, <span class="at">Homo =</span> <span class="dv">0</span>, <span class="at">Musca =</span> <span class="dv">0</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">site_2 =</span> <span class="fu">c</span>(<span class="at">Panthera =</span> <span class="dv">1</span>, <span class="at">Felis =</span> <span class="dv">0</span>, <span class="at">Canis =</span> <span class="dv">1</span>, <span class="at">Homo =</span> <span class="dv">2</span>, <span class="at">Musca =</span> <span class="dv">5</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">taxo_distinctness</span>(communities, d)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; ── Taxonomic distinctness ──</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; Metric: ranked</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;  sample S    Delta Delta_star Delta_plus Lambda_plus SDelta_plus</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;  site_1 3 0.952381   1.428571   1.666667   0.2222222     5.00000</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;  site_2 4 3.166667   4.560000   3.833333   1.4722222    15.33333</span></span></code></pre></div>
+<p><span class="math inline">\(\Delta^+\)</span> does not depend on
+sample size in expectation, so a sample can be compared with random
+samples of the same number of taxa drawn from a master list:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">taxo_distinctness_test</span>(<span class="fu">c</span>(<span class="st">&quot;Panthera&quot;</span>, <span class="st">&quot;Felis&quot;</span>, <span class="st">&quot;Canis&quot;</span>), d, <span class="at">n_iter =</span> <span class="dv">499</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; ── Taxonomic distinctness test ──</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 3 taxa vs 499 random samples from a pool of 5 (metric: ranked)</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;    statistic observed expected  lower upper p_lower p_upper</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;   Delta_plus   1.6667    3.400 1.6667 4.333   0.096       1</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;  Lambda_plus   0.2222    1.195 0.2222 3.556   0.276       1</span></span></code></pre></div>
+</div>
 <div id="dependence-on-the-source-classification" class="section level2">
 <h2>Dependence on the source classification</h2>
 <p>The numerical value depends on the number and arrangement of nodes

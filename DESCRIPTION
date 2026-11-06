@@ -1,6 +1,6 @@
 Package: taxodist
 Title: Taxonomic Hierarchy Distances and Lineage Analysis
-Version: 0.9.0
+Version: 1.0.0
 LazyData: true
 Authors@R: person("Rodrigo Fonseca", "Villa", email = "rodrigo03.villa@gmail.com",
            role = c("aut", "cre"),
@@ -10,12 +10,15 @@ Description: Computes distances between taxonomic hierarchy nodes using lineage
     data retrieved from The Taxonomicon <http://taxonomicon.taxonomy.nl>. For
     distinct nodes, distance is defined as the reciprocal of the depth of their
     most recent common ancestor; identical nodes have distance zero. This
-    definition yields an ultrametric within each connected hierarchy. Functions
-    are provided for auditable name resolution, online or user-supplied lineage
-    analysis, clade membership, pairwise, matrix, and cross-set distance
-    calculation, classification trees with named clades, hierarchical
-    clustering, principal coordinates analysis, portable and comparable JSON
-    analysis bundles, and cache management. Distance matrices are returned as
+    definition yields an ultrametric within each connected hierarchy. Path
+    length, Wu-Palmer, and rank-based distances are also available, together
+    with the taxonomic diversity and distinctness indices of Clarke and Warwick
+    (1998) <doi:10.1046/j.1365-2664.1998.3540523.x> and their randomization
+    test. Functions are provided for auditable name resolution, online or
+    user-supplied lineage analysis, node ranks, clade membership, pairwise,
+    matrix, and cross-set distance calculation, classification trees with named
+    clades, hierarchical clustering, principal coordinates analysis, portable
+    and comparable JSON analysis bundles, and cache management. Distance matrices are returned as
     base R 'dist' objects. The distances represent classification depth rather
     than evolutionary time or phylogenetic branch length.
 Language: en-US
@@ -27,14 +30,14 @@ RoxygenNote: 7.3.3
 SystemRequirements: internet access for online taxonomy retrieval
 Depends: R (>= 4.1.0)
 Imports: httr (>= 1.4.0), rvest (>= 1.0.0), stringr (>= 1.4.0), cli (>=
-        3.0.0), jsonlite (>= 1.8.0), utils, stats, graphics, tools
-Suggests: testthat (>= 3.0.0), mockery, knitr, rmarkdown, xml2, ape,
-        vegan
+        3.0.0), jsonlite (>= 1.8.0), utils, stats, graphics, tools,
+        xml2 (>= 1.3.0)
+Suggests: testthat (>= 3.0.0), mockery, knitr, rmarkdown, ape, vegan
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 NeedsCompilation: no
-Packaged: 2026-10-12 12:34:06 UTC; rodri
+Packaged: 2026-11-05 13:40:26 UTC; rodri
 Author: Rodrigo Fonseca Villa [aut, cre] (ORCID:
     <https://orcid.org/0009-0005-2938-2270>)
 Repository: CRAN
-Date/Publication: 2026-10-12 13:30:02 UTC
+Date/Publication: 2026-11-06 12:50:02 UTC
