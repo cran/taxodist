@@ -187,8 +187,8 @@ vegan::permutest(
 #   "Allosaurus"
 # )
 # 
-# coverage <- check_coverage(taxa)
-# stopifnot(all(coverage))
+# coverage <- check_coverage(taxa)  # NA when the server could not be reached
+# stopifnot(isTRUE(all(coverage)))
 # 
 # mat <- distance_matrix(taxa)
 # 
