@@ -10,6 +10,12 @@ taxo_sources()[, c("id", "name", "id_prefix")]
 # ott <- taxo_resolve(apes, source = "ott")
 # ncbi <- taxo_resolve(apes, source = "ncbi")
 # ott$id  # e.g. "ott:770309" for Homo
+# 
+# # Fossils are the strength of The Taxonomicon and the Paleobiology Database
+# taxo_resolve(c("Tyrannosaurus", "Triceratops", "Anatotitan"), source = "pbdb")
+# 
+# # Prokaryotes follow the genome-based GTDB (names with the rank prefix are ids)
+# taxo_resolve(c("Escherichia", "Bacillus", "Methanobrevibacter"), source = "gtdb")
 
 ## ----use, eval=FALSE----------------------------------------------------------
 # distance_matrix(ott)
